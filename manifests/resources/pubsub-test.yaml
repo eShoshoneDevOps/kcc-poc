@@ -1,0 +1,32 @@
+# Test resource 1: Enable pubsub API via KCC.
+#
+# Applying a KCC Service resource is idempotent — if the API is already enabled
+# it will reconcile as Ready=True immediately. Apply it anyway so KCC owns the
+# API lifecycle for this namespace.
+#
+apiVersion: serviceusage.cnrm.cloud.google.com/v1beta1
+kind: Service
+metadata:
+  name: pubsub.googleapis.com
+  namespace: team-alpha
+spec:
+  resourceID: pubsub.googleapis.com
+---
+# Test resource 2: Create a Pub/Sub topic.
+#
+# This is the minimal round-trip test for the full KCC + WI stack:
+#   apply → KCC reconciles → GSA calls Pub/Sub API → topic created in GCP
+#
+# Verify with:
+#   kubectl wait pubsubtopic/kcc-test-topic -n team-alpha \
+#     --for=condition=Ready --timeout=3m
+#   gcloud pubsub topics list --project=YOUR_PROJECT_ID
+#
+apiVersion: pubsub.cnrm.cloud.google.com/v1beta1
+kind: PubSubTopic
+metadata:
+  name: kcc-test-topic
+  namespace: team-alpha
+  labels:
+    managed-by: kcc
+    team: alpha

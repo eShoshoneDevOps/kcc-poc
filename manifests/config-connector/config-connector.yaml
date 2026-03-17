@@ -1,0 +1,20 @@
+# ConfigConnector — cluster-scoped object that configures the KCC operator.
+#
+# mode: namespaced
+#   Tells the operator to look for per-namespace ConfigConnectorContext objects
+#   rather than using a single cluster-wide GSA. Each namespace gets its own
+#   controller identity.
+#
+# Apply AFTER the KCC operator is installed and pods are ready:
+#   kubectl apply -f manifests/config-connector/config-connector.yaml
+#
+apiVersion: core.cnrm.cloud.google.com/v1beta1
+kind: ConfigConnector
+metadata:
+  # This name is fixed — do not change it
+  name: configconnector.core.cnrm.cloud.google.com
+spec:
+  mode: namespaced
+  # stateIntoSpec: Absent keeps KCC from writing GCP-side state back into
+  # your spec fields, which produces cleaner git diffs.
+  stateIntoSpec: Absent

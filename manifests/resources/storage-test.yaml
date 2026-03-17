@@ -1,0 +1,34 @@
+# Test resource: GCS bucket managed by KCC in team-beta namespace.
+#
+# Using team-beta deliberately so we exercise both namespaces and can verify
+# that team-alpha's GSA cannot accidentally manage team-beta's resources.
+#
+# Prerequisites:
+#   - storage.googleapis.com API enabled
+#   - kcc-ctrl-team-beta GSA has roles/storage.admin (or roles/editor)
+#
+# To add storage API, either enable it in terraform/environments/poc/main.tf
+# or apply the Service resource below first.
+#
+apiVersion: serviceusage.cnrm.cloud.google.com/v1beta1
+kind: Service
+metadata:
+  name: storage.googleapis.com
+  namespace: team-beta
+spec:
+  resourceID: storage.googleapis.com
+---
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  # Bucket name must be globally unique — KCC uses {metadata.name} as the
+  # GCP resource name. The project annotation on the namespace scopes it.
+  name: kcc-test-bucket-team-beta
+  namespace: team-beta
+  labels:
+    managed-by: kcc
+    team: beta
+spec:
+  location: US
+  uniformBucketLevelAccess: true
+  publicAccessPrevention: enforced
